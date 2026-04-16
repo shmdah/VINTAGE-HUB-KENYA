@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Vintage Hub Kenya | Premium Bags & Hats</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Outfit', 'sans-serif'], display: ['Plus Jakarta Sans', 'sans-serif'] },
+                    colors: {
+                        brand: { light: '#FEF3C7', DEFAULT: '#D97706', dark: '#92400E' }, // Vintage Amber/Gold
+                        slate: { 850: '#152033', 900: '#0f172a' }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { background-color: #f8fafc; color: #0f172a; }
+        ::-webkit-scrollbar { width: 4px; height: 4px; display: none; }
+        
+        nav { height: 55px; z-index: 100; transition: background-color 0.3s; padding-top: max(10px, env(safe-area-inset-top)); }
+        @media (min-width: 768px) { nav { height: 70px; } }
+        nav.scrolled { background: rgba(248, 250, 252, 0.95); backdrop-filter: blur(10px); box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+        
+        .page { display: none; flex-direction: column; flex: 1; padding-top: 55px; opacity: 0; transition: opacity 0.3s ease; }
+        @media (min-width: 768px) { .page { padding-top: 70px; } }
+        .page.active { display: flex; opacity: 1; animation: fadeIn 0.4s ease forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .cart-badge { position: absolute; top: -4px; right: -6px; background-color: #0f172a; color: white; font-size: 9px; font-weight: 900; height: 16px; width: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; opacity: 0; transform: scale(0); transition: all 0.3s ease; }
+        .cart-badge.visible { opacity: 1; transform: scale(1); }
+        .cart-pulse { animation: cartPop 0.4s; }
+        @keyframes cartPop { 0% { transform: scale(1); } 50% { transform: scale(1.4); } 100% { transform: scale(1); } }
+
+        .melon-card { position: relative; border-radius: 16px; padding: 12px 16px; height: 110px; display: flex; flex-direction: column; justify-content: center; overflow: visible; cursor: pointer; transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease; border: 1px solid rgba(255,255,255,0.2); margin-bottom: 8px; }
+        .melon-card.bg-bags { background: linear-gradient(135deg, #FCD34D, #D97706); }
+        .melon-card.bg-hats { background: linear-gradient(135deg, #94A3B8, #334155); }
+        .melon-card.bg-classic { background: linear-gradient(135deg, #475569, #0F172A); }
+        
+        .melon-icon-pop { position: absolute; right: 5%; top: 50%; transform: translateY(-50%); font-size: 5rem; color: rgba(255,255,255,0.8); z-index: 10; transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), right 0.4s ease; pointer-events: none;}
+        
+        @media (min-width: 768px) {
+            .melon-card { border-radius: 20px; height: 160px; margin-bottom: 0; padding: 24px; }
+            .melon-icon-pop { font-size: 7rem; right: 8%; }
+            .melon-card:hover { transform: translateY(-6px) scale(1.02); box-shadow: 0 15px 30px rgba(217, 119, 6, 0.2); z-index: 20; }
+            .melon-card:hover .melon-icon-pop { transform: translateY(-50%) scale(1.15) rotate(-5deg); right: 2%; color: white; }
+        }
+        .melon-force-hover { transform: translateY(-4px) scale(1.02) !important; box-shadow: 0 10px 20px rgba(217, 119, 6, 0.2) !important; z-index: 20; }
+
+        .cat-pill { white-space: nowrap; padding: 6px 14px; border-radius: 99px; font-size: 10px; font-weight: 700; border: 1px solid rgba(0,0,0,0.05); color: #475569; transition: all 0.2s; cursor: pointer; background: white; }
+        .cat-active { background: #0f172a; color: white; border-color: #0f172a; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+
+        #toast { position: fixed; top: 65px; left: 50%; transform: translateX(-50%) translateY(-50px); background: #0f172a; color: white; padding: 8px 16px; border-radius: 50px; font-size: 11px; font-weight: 700; z-index: 9999; opacity: 0; display: flex; align-items: center; gap: 8px; transition: all 0.4s; }
+        #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+        .wc-brand-footer { width: 100%; display: flex; justify-content: center; align-items: center; padding: 16px 0; opacity: 1; margin-top: auto; }
+        .wc-brand-text { font-family: 'Outfit', sans-serif; font-size: 9px; text-transform: uppercase; letter-spacing: 2px; color: #94a3b8; font-weight: 700; margin-right: 6px; }
+        .wc-brand-icon { width: 18px; height: 18px; background: linear-gradient(135deg, #1e293b, #0f172a); border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 8px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2); }
+
+        .product-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+        @media (min-width: 640px) { .product-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
+        @media (min-width: 1024px) { .product-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; } }
+        
+        .food-card { background: white; border-radius: 12px; padding: 8px; transition: transform 0.2s, box-shadow 0.2s; box-shadow: 0 2px 10px rgba(0,0,0,0.02); border: 1px solid rgba(0,0,0,0.03); }
+        @media (min-width: 768px) { .food-card { padding: 16px; border-radius: 20px; } }
+        .food-card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(217, 119, 6, 0.1); }
+    </style>
+</head>
+<body>
+
+    <div id="toast"><i class="fas fa-check-circle text-brand"></i> <span id="toast-msg">Added to Cart</span></div>
+    
+    <nav id="navbar" class="fixed top-0 w-full flex justify-between items-center px-3 md:px-8 text-slate-900 bg-[#f8fafc] border-b border-black/5">
+        <div class="text-base md:text-2xl font-display font-extrabold tracking-tight cursor-pointer flex items-center gap-2" onclick="showPage('home')">
+            <div class="w-8 h-8 md:w-10 md:h-10 bg-slate-900 text-white rounded-xl flex items-center justify-center shadow-md">
+                <i class="fas fa-gem text-brand-light"></i>
+            </div>
+            Vintage Hub
+        </div>
+        <div class="hidden md:flex gap-8 text-sm font-bold tracking-wide text-slate-600">
+            <button onclick="showPage('home')" class="hover:text-brand transition cursor-pointer">Home</button>
+            <button onclick="showPage('catalog')" class="hover:text-brand transition cursor-pointer">Shop All</button>
+        </div>
+        <div class="flex items-center gap-2.5 text-slate-900">
+            <button onclick="openCart()" class="text-xl p-2 relative flex items-center" id="cart-icon">
+                <i class="fas fa-shopping-bag"></i><div id="cart-badge" class="cart-badge">0</div>
+            </button>
+            <button onclick="toggleMobileMenu()" class="text-lg md:text-xl p-1.5 md:p-2 md:hidden hover:text-brand"><i class="fas fa-bars"></i></button>
+        </div>
+    </nav>
+
+    <div id="mobile-menu-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[105] opacity-0 pointer-events-none transition-opacity duration-300 md:hidden" onclick="toggleMobileMenu()"></div>
+    <div id="mobile-menu" class="fixed top-0 right-0 translate-x-full w-[65%] h-full z-[110] bg-white shadow-2xl flex flex-col py-8 px-5 transition-transform duration-300 ease-in-out border-l border-slate-100 md:hidden">
+        <div class="flex flex-col items-start space-y-5 text-sm md:text-base font-bold w-full tracking-wide text-slate-800 mt-4">
+            <button onclick="navigateFromMenu('home')" class="hover:text-brand text-left w-full border-b border-slate-100 pb-2">Home</button>
+            <button onclick="navigateFromMenu('catalog')" class="hover:text-brand text-left w-full border-b border-slate-100 pb-2">Shop All</button>
+            <button onclick="openCart(); toggleMobileMenu();" class="hover:text-brand text-left w-full flex items-center gap-2"><i class="fas fa-shopping-bag text-sm"></i> My Cart</button>
+        </div>
+        <div class="mt-auto flex flex-col items-start gap-5 w-full">
+            <button onclick="toggleMobileMenu()" class="text-[10px] text-slate-500 border border-slate-200 px-6 py-2 rounded-full font-bold w-full text-center active:bg-slate-100 uppercase">Close</button>
+        </div>
+    </div>
+
+    <main class="z-10 relative flex-1 flex flex-col">
+        
+        <section id="home" class="page active bg-[#f8fafc] pt-[60px] md:pt-[90px]">
+            <div class="absolute top-0 right-0 w-[300px] h-[300px] bg-gradient-to-br from-amber-200 to-brand rounded-full blur-[100px] opacity-10 -z-10 translate-x-1/3 -translate-y-1/4 pointer-events-none"></div>
+
+            <div class="max-w-5xl mx-auto w-full px-3 md:px-8 py-4 md:py-12">
+                <div class="text-center mb-8 md:mb-12 flex flex-col items-center">
+                    <span class="bg-brand-light text-brand-dark px-3 py-1 rounded-full text-[9px] md:text-xs font-bold uppercase tracking-widest mb-3 inline-flex items-center gap-2">
+                        <i class="fas fa-star"></i> Premium Collection
+                    </span>
+                    <h2 class="text-3xl md:text-6xl font-display font-extrabold text-slate-900 leading-tight tracking-tight">
+                        Timeless elegance.<br><span class="text-brand">Delivered to you.</span>
+                    </h2>
+                    <p class="text-slate-500 font-medium text-[11px] md:text-sm mt-3 max-w-sm md:max-w-md mx-auto">Discover our exclusive collection of luxury vintage bags and classic hats in Kenya.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-6 w-full px-1 md:px-0">
+                    <div onclick="handleMelonTap('Bag', this)" class="melon-card bg-bags group">
+                        <div class="relative z-10 w-[65%] md:w-2/3">
+                            <h3 class="text-lg md:text-2xl font-display font-bold text-white mb-1 leading-tight">Luxury<br>Bags</h3>
+                            <span class="text-[8px] md:text-[10px] font-bold text-white/80 group-hover:text-white transition flex items-center gap-1 mt-1">Shop Collection <i class="fas fa-arrow-right text-[7px]"></i></span>
+                        </div>
+                        <i class="fas fa-bag-shopping melon-icon-pop"></i>
+                    </div>
+                    <div onclick="handleMelonTap('Hat', this)" class="melon-card bg-hats group">
+                        <div class="relative z-10 w-[65%] md:w-2/3">
+                            <h3 class="text-lg md:text-2xl font-display font-bold text-white mb-1 leading-tight">Classic<br>Hats</h3>
+                            <span class="text-[8px] md:text-[10px] font-bold text-white/80 group-hover:text-white transition flex items-center gap-1 mt-1">Shop Collection <i class="fas fa-arrow-right text-[7px]"></i></span>
+                        </div>
+                        <i class="fas fa-hat-cowboy melon-icon-pop"></i>
+                    </div>
+                    <div onclick="handleMelonTap('all', this)" class="melon-card bg-classic group">
+                        <div class="relative z-10 w-[65%] md:w-2/3">
+                            <h3 class="text-lg md:text-2xl font-display font-bold text-white mb-1 leading-tight">Shop<br>All Items</h3>
+                            <span class="text-[8px] md:text-[10px] font-bold text-white/80 group-hover:text-white transition flex items-center gap-1 mt-1">View Full Store <i class="fas fa-arrow-right text-[7px]"></i></span>
+                        </div>
+                        <i class="fas fa-store melon-icon-pop"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="wc-brand-footer mt-auto">
+                <a href="https://www.whats-cart.com/" target="_blank" class="flex flex-row items-center justify-center gap-2 opacity-80 hover:opacity-100">
+                    <span class="wc-brand-text m-0">POWERED BY</span>
+                    <div class="wc-brand-icon"><i class="fas fa-shopping-cart text-white"></i></div>
+                </a>
+            </div>
+        </section>
+
+        <section id="catalog" class="page bg-[#f8fafc]">
+            <div class="max-w-6xl mx-auto w-full flex flex-col h-full">
+                <div class="px-3 md:px-8 py-3 md:py-4 z-20 sticky top-[55px] md:top-[70px] bg-[#f8fafc] flex flex-col gap-2 md:gap-4 border-b border-slate-200 shadow-sm">
+                    <div class="flex flex-row items-center gap-2 md:gap-3">
+                        <button onclick="showPage('home')" class="text-[9px] md:text-xs font-bold text-slate-500 flex items-center hover:text-brand transition w-fit shrink-0">
+                            <div class="w-5 h-5 rounded-full bg-white shadow-sm flex items-center justify-center mr-1"><i class="fas fa-arrow-left text-[8px]"></i></div> Back
+                        </button>
+                        <h2 class="text-lg md:text-3xl font-display font-bold text-slate-900 m-0">Our Collection</h2>
+                    </div>
+                    <div class="flex gap-2 overflow-x-auto hide-scroll pt-1 pb-1" id="category-filters">
+                        <button onclick="setFilter('all', this)" class="cat-pill cat-active">All Items</button>
+                        <button onclick="setFilter('Bag', this)" class="cat-pill">Bags</button>
+                        <button onclick="setFilter('Hat', this)" class="cat-pill">Hats</button>
+                    </div>
+                </div>
+
+                <div class="flex flex-1 relative">
+                    <div class="flex-1 pb-8 md:pb-10 pt-3 md:pt-6 px-3 md:px-8 overflow-y-auto">
+                        <div class="product-grid mb-6" id="grid-container">
+                            </div>
+                        
+                        <div class="w-full flex justify-center py-4 md:py-6 mt-auto border-t border-slate-200">
+                            <a href="https://www.whats-cart.com/" target="_blank" class="flex flex-row items-center justify-center gap-2 opacity-80 hover:opacity-100">
+                                <span class="wc-brand-text m-0">POWERED BY</span>
+                                <div class="wc-brand-icon"><i class="fas fa-shopping-cart text-white"></i></div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="cart-page" class="page bg-[#f8fafc]">
+            <div class="max-w-4xl mx-auto w-full px-3 md:px-8 py-4 md:py-8 flex flex-col h-full">
+                <div class="flex items-center justify-between mb-4 md:mb-8">
+                    <button onclick="showPage('catalog')" class="text-xs font-bold text-slate-500 flex items-center hover:text-brand transition"><div class="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center mr-2"><i class="fas fa-arrow-left"></i></div> Continue Shopping</button>
+                    <button onclick="clearCart()" class="text-[10px] font-bold text-red-400 bg-white px-4 py-2 rounded-full border border-slate-200 shadow-sm">Clear Cart</button>
+                </div>
+                
+                <h2 class="text-xl md:text-4xl font-display font-extrabold mb-4 text-slate-900 flex items-center gap-2">
+                    <i class="fas fa-shopping-bag text-slate-300"></i> My Shopping Bag <span id="cart-count-header" class="text-brand text-lg"></span>
+                </h2>
+                
+                <div class="flex flex-col lg:flex-row gap-4 md:gap-8 items-start">
+                    <div class="flex-1 w-full overflow-y-auto hide-scroll order-1">
+                        <div id="cart-items-container" class="space-y-2 md:space-y-3"></div>
+                    </div>
+
+                    <div class="w-full lg:w-[350px] bg-white border border-slate-200 shadow-lg p-4 md:p-6 rounded-2xl lg:sticky top-[90px] order-2">
+                        <div class="flex justify-between items-end mb-4 md:mb-6 mt-2">
+                            <span class="text-xs font-bold text-slate-500 uppercase tracking-widest">Total</span>
+                            <div class="text-right"><div id="cart-total" class="text-xl md:text-2xl font-extrabold text-brand-dark">0</div></div>
+                        </div>
+                        <button onclick="checkoutCart()" class="w-full bg-[#25D366] text-white py-3.5 md:py-4 rounded-xl font-bold flex items-center justify-center gap-2 text-sm tracking-wide shadow-[0_4px_15px_rgba(37,211,102,0.3)] active:scale-95 uppercase">
+                            <i class="fab fa-whatsapp text-lg"></i> ORDER ON WHATSAPP
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // HARDCODED PRODUCTS FOR VINTAGE HUB KENYA
+        // Note: The Chanel Sling pulls from your local images/CS1.jpg folder!
+        const products = [
+            { id: 1, name: 'Chanel Kodiak Hat', price: 3000, type: 'Hat', icon: 'fa-hat-cowboy', image_url: null },
+            { id: 2, name: 'Goyard Tote Bag', price: 3000, type: 'Bag', icon: 'fa-bag-shopping', image_url: null },
+            { id: 3, name: 'Chanel Sling', price: 3000, type: 'Bag', icon: 'fa-bag-shopping', image_url: 'images/CS1.jpg' }
+        ];
+
+        let activeCategoryFilter = 'all';
+        let cart = JSON.parse(localStorage.getItem('vintage_hub_cart')) || [];
+
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 10) nav.classList.add('scrolled'); else nav.classList.remove('scrolled');
+        });
+
+        document.addEventListener("DOMContentLoaded", () => {
+            renderGrid();
+            updateCartUI();
+        });
+
+        function showPage(id) { 
+            document.querySelectorAll('.page').forEach(p => { p.classList.remove('active'); p.style.display = 'none'; }); 
+            const target = document.getElementById(id); target.style.display = 'flex'; 
+            setTimeout(() => { target.classList.add('active'); }, 10); window.scrollTo(0,0);
+        }
+
+        function toggleMobileMenu() { 
+            const menu = document.getElementById('mobile-menu');
+            const overlay = document.getElementById('mobile-menu-overlay');
+            if (menu.classList.contains('translate-x-full')) {
+                menu.classList.remove('translate-x-full'); menu.classList.add('translate-x-0');
+                overlay.classList.remove('opacity-0', 'pointer-events-none'); overlay.classList.add('opacity-100', 'pointer-events-auto');
+            } else {
+                menu.classList.add('translate-x-full'); menu.classList.remove('translate-x-0');
+                overlay.classList.add('opacity-0', 'pointer-events-none'); overlay.classList.remove('opacity-100', 'pointer-events-auto');
+            }
+        }
+
+        function navigateFromMenu(id) { toggleMobileMenu(); setTimeout(() => showPage(id), 200); }
+
+        function handleMelonTap(cat, element) {
+            element.classList.add('melon-force-hover');
+            setTimeout(() => {
+                element.classList.remove('melon-force-hover');
+                setFilter(cat);
+                showPage('catalog');
+            }, 300);
+        }
+
+        function setFilter(cat, btnElement = null) {
+            activeCategoryFilter = cat;
+            document.querySelectorAll('.cat-pill').forEach(b => { b.classList.remove('cat-active', 'bg-slate-900', 'text-white'); b.classList.add('bg-white', 'text-slate-600'); });
+            if (btnElement) { btnElement.classList.add('cat-active', 'bg-slate-900', 'text-white'); btnElement.classList.remove('bg-white', 'text-slate-600'); }
+            renderGrid();
+        }
+
+        function renderGrid() { 
+            const container = document.getElementById('grid-container'); 
+            container.innerHTML = ''; 
+            let filtered = products.filter(p => activeCategoryFilter === 'all' || p.type === activeCategoryFilter);
+
+            if(filtered.length === 0) {
+                container.innerHTML = '<div class="col-span-full text-center py-20 text-slate-400 text-xs font-bold uppercase tracking-widest">No items found.</div>';
+                return;
+            }
+
+            filtered.forEach((p) => { 
+                const imageHTML = p.image_url 
+                    ? `<img src="${p.image_url}" class="w-full h-full object-cover">`
+                    : `<i class="fas ${p.icon} text-3xl md:text-5xl text-brand/80 transition-transform duration-500 group-hover:scale-110"></i>`;
+
+                container.innerHTML += `
+                    <div class="food-card flex flex-col items-center text-center cursor-pointer p-2.5 md:p-4 relative group" onclick="quickAddToCart(${p.id})">
+                        <div class="w-full aspect-square mt-1 md:mt-2 overflow-hidden rounded-xl border-[1.5px] border-brand/20 bg-brand-light/30 p-0 md:p-0 flex items-center justify-center transition-colors group-hover:bg-brand/10">
+                            ${imageHTML}
+                        </div>
+                        <p class="text-[8px] md:text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-0.5 mt-2.5">${p.type}</p>
+                        <h3 class="font-display font-bold text-[11px] md:text-sm leading-tight mb-1 truncate w-full text-slate-800">${p.name}</h3>
+                        <div class="flex items-end gap-1 justify-center w-full mb-3 md:mb-4">
+                            <span class="text-brand-dark text-[11px] md:text-sm font-extrabold">KSH ${p.price.toLocaleString()}</span>
+                        </div>
+                        <div class="w-full mt-auto">
+                            <button class="w-full bg-slate-900 text-white hover:bg-brand font-bold py-1.5 md:py-2 rounded-lg transition-colors text-[9px] md:text-[11px] uppercase tracking-wide flex items-center justify-center gap-1.5 shadow-sm">
+                                <i class="fas fa-plus"></i> Add to Bag
+                            </button>
+                        </div>
+                    </div>`; 
+            }); 
+        }
+
+        function openCart() { showPage('cart-page'); }
+
+        function quickAddToCart(id) {
+            const prod = products.find(p => p.id === id);
+            const item = { cartId: Date.now(), id: prod.id, name: prod.name, icon: prod.icon, image_url: prod.image_url, price: prod.price, qty: 1 }; 
+            const existing = cart.find(i => i.id === item.id);
+            if(existing) { existing.qty += 1; } else { cart.push(item); }
+            localStorage.setItem('vintage_hub_cart', JSON.stringify(cart)); 
+            updateCartUI(); showToast(`Added to Bag`); 
+            const cartIcon = document.getElementById('cart-icon'); 
+            cartIcon.classList.remove('cart-pulse'); void cartIcon.offsetWidth; cartIcon.classList.add('cart-pulse'); 
+        }
+
+        function updateCartQty(cartId, change) { 
+            const item = cart.find(item => item.cartId === cartId); 
+            if (!item) return;
+            item.qty += change;
+            if (item.qty <= 0) cart = cart.filter(i => i.cartId !== cartId);
+            localStorage.setItem('vintage_hub_cart', JSON.stringify(cart)); updateCartUI(); 
+        }
+
+        function removeFromCart(cartId) { 
+            cart = cart.filter(item => item.cartId !== cartId); 
+            localStorage.setItem('vintage_hub_cart', JSON.stringify(cart)); updateCartUI(); 
+        }
+        
+        function clearCart() { cart = []; localStorage.setItem('vintage_hub_cart', JSON.stringify(cart)); updateCartUI(); }
+
+        function updateCartUI() { 
+            const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+            const badge = document.getElementById('cart-badge'); 
+            if (totalQty > 0) { badge.innerText = totalQty; badge.classList.add('visible'); } else { badge.classList.remove('visible'); } 
+            document.getElementById('cart-count-header').innerText = '(' + totalQty + ')'; 
+            
+            const container = document.getElementById('cart-items-container'); 
+            container.innerHTML = ''; let totalKsh = 0; 
+            if(cart.length === 0) { 
+                container.innerHTML = '<div class="text-center py-12 text-slate-300"><i class="fas fa-shopping-bag text-3xl mb-3"></i><p class="text-xs font-bold uppercase tracking-widest">Bag is empty</p></div>'; 
+            } else { 
+                cart.forEach(item => { 
+                    totalKsh += (item.price * item.qty); 
+                    const imgThumb = item.image_url 
+                        ? `<img src="${item.image_url}" class="w-full h-full object-cover">`
+                        : `<i class="fas ${item.icon} text-lg text-brand"></i>`;
+
+                    container.innerHTML += `
+                    <div class="bg-white p-2 md:p-3 rounded-xl flex items-center justify-between shadow-sm border border-slate-100">
+                        <div class="flex items-center gap-3 w-full pr-4">
+                            <div class="w-10 h-10 rounded-lg overflow-hidden bg-brand-light/30 flex items-center justify-center shrink-0">
+                                ${imgThumb}
+                            </div>
+                            <div class="flex-1">
+                                <h4 class="font-bold text-[10px] md:text-[11px] text-slate-800">${item.name}</h4>
+                                <p class="text-[9px] font-bold text-brand-dark mb-1">KSH ${(item.price * item.qty).toLocaleString()}</p>
+                                <div class="flex items-center gap-1.5 bg-slate-50 w-fit rounded-full px-2 py-1 border border-slate-100">
+                                    <button onclick="updateCartQty(${item.cartId}, -1)" class="w-4 h-4 text-slate-400 hover:text-slate-800"><i class="fas fa-minus text-[8px]"></i></button>
+                                    <span class="text-[10px] font-bold w-3 text-center">${item.qty}</span>
+                                    <button onclick="updateCartQty(${item.cartId}, 1)" class="w-4 h-4 text-slate-800 hover:text-brand"><i class="fas fa-plus text-[8px]"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="removeFromCart(${item.cartId})" class="w-6 h-6 rounded-full text-slate-300 hover:bg-red-50 hover:text-red-500"><i class="fas fa-times text-[10px]"></i></button>
+                    </div>`; 
+                }); 
+            } 
+            document.getElementById('cart-total').innerText = `KSH ${totalKsh.toLocaleString()}`; 
+        }
+
+        function checkoutCart() { 
+            if(cart.length === 0) return showToast("Bag is empty!"); 
+            let totalKsh = 0; let msg = '✨ *NEW VINTAGE HUB ORDER*\n\n'; 
+            cart.forEach(item => { totalKsh += (item.price * item.qty); msg += `📌 ${item.qty}x ${item.name} (KSH ${(item.price * item.qty).toLocaleString()})\n`; }); 
+            msg += `\n💰 *TOTAL: KSH ${totalKsh.toLocaleString()}*\n`;
+            
+            // WIRED DIRECTLY TO +254792686661
+            window.open('https://wa.me/254792686661?text=' + encodeURIComponent(msg), '_blank'); 
+        }
+
+        function showToast(message) { 
+            const toast = document.getElementById('toast'); toast.querySelector('#toast-msg').innerText = message; 
+            toast.classList.add('show'); setTimeout(() => { toast.classList.remove('show'); }, 2000); 
+        }
+    </script>
+</body>
+</html>
